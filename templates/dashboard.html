@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}Insights - Intent vs Reality{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <h1 class="text-center mb-lg">Your Productivity Insights</h1>
+
+    {% if stats['total_sessions'] > 0 %}
+    <!-- Statistics Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-value">{{ stats['total_sessions'] }}</span>
+            <span class="stat-label">Total Sessions</span>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-value">{{ "%.0f"|format(stats['completion_rate']) }}%</span>
+            <span class="stat-label">Completion Rate</span>
+        </div>
+
+        <div class="stat-card">
+            <span
+                class="stat-value {% if stats['avg_overestimation'] > 0 %}text-warning{% else %}text-success{% endif %}">
+                {{ "%.0f"|format(stats['avg_overestimation']) }}%
+            </span>
+            <span class="stat-label">Avg Time Difference</span>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-value">{{ stats['total_time_spent'] }}</span>
+            <span class="stat-label">Total Minutes Tracked</span>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-container">
+        <h3>Completion Status</h3>
+        <canvas id="completionChart" style="max-height: 300px;"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h3>Recent Sessions: Estimated vs Actual Time</h3>
+        <canvas id="timeComparisonChart"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h3>Time by Category</h3>
+        <canvas id="categoryChart" style="max-height: 300px;"></canvas>
+    </div>
+
+    <!-- Insights Section -->
+    <div class="insights-section">
+        <h3>💡 Personalized Insights</h3>
+
+        {% if stats['avg_overestimation'] > 20 %}
+        <div class="insight">
+            <div class="insight-title">You tend to underestimate time</div>
+            <div class="insight-description">
+                On average, your tasks take {{ "%.0f"|format(stats['avg_overestimation']) }}% longer than estimated.
+                Consider adding buffer time to your estimates.
+            </div>
+        </div>
+        {% elif stats['avg_overestimation'] < -20 %} <div class="insight">
+            <div class="insight-title">You tend to overestimate time</div>
+            <div class="insight-description">
+                Your tasks typically finish faster than expected. You might be able to tackle more in a session.
+            </div>
+    </div>
+    {% else %}
+    <div class="insight">
+        <div class="insight-title">Good time estimation!</div>
+        <div class="insight-description">
+            Your estimates are fairly accurate. Keep up the self-awareness!
+        </div>
+    </div>
+    {% endif %}
+
+    {% if stats['completion_rate'] < 50 %} <div class="insight">
+        <div class="insight-title">Focus on smaller tasks</div>
+        <div class="insight-description">
+            Your completion rate is {{ "%.0f"|format(stats['completion_rate']) }}%.
+            Try breaking larger tasks into smaller, more manageable chunks.
+        </div>
+</div>
+{% elif stats['completion_rate'] > 80 %}
+<div class="insight">
+    <div class="insight-title">Excellent follow-through!</div>
+    <div class="insight-description">
+        You complete {{ "%.0f"|format(stats['completion_rate']) }}% of your intended tasks. Great consistency!
+    </div>
+</div>
+{% endif %}
+
+{% if stats['most_active_category'] %}
+{% set best_category = stats['most_active_category'] %}
+<div class="insight">
+    <div class="insight-title">Most active category: {{ best_category[0] }}</div>
+    <div class="insight-description">
+        You've spent {{ best_category[1]['time_spent'] }} minutes on {{ best_category[0] }} tasks
+        across {{ best_category[1]['count'] }} sessions.
+    </div>
+</div>
+{% endif %}
+</div>
+
+{% else %}
+<div class="form-card text-center">
+    <p class="text-muted mb-md">Complete a few sessions to see your insights!</p>
+    <a href="{{ url_for('new_session') }}" class="btn btn-primary">Start Your First Session</a>
+</div>
+{% endif %}
+</div>
+
+{% if stats['total_sessions'] > 0 %}
+<script>
+    // Fetch chart data from API
+    fetch('{{ url_for("api_stats") }}')
+        .then(response => response.json())
+        .then(data => {
+            // Completion Pie Chart
+            const completionCtx = document.getElementById('completionChart').getContext('2d');
+            new Chart(completionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Partially', 'Not Completed'],
+                    datasets: [{
+                        data: [data.completion.Yes, data.completion.Partially, data.completion.No],
+                        backgroundColor: [
+                            'rgba(90, 122, 90, 0.8)',
+                            'rgba(193, 122, 74, 0.8)',
+                            'rgba(184, 90, 90, 0.8)'
+                        ],
+                        borderColor: '#faf8f5',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'IBM Plex Mono' },
+                                padding: 15
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Time Comparison Bar Chart
+            const timeCtx = document.getElementById('timeComparisonChart').getContext('2d');
+            new Chart(timeCtx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Estimated Time',
+                            data: data.estimated,
+                            backgroundColor: 'rgba(139, 111, 71, 0.4)',
+                            borderColor: 'rgba(139, 111, 71, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Actual Time',
+                            data: data.actual,
+                            backgroundColor: 'rgba(90, 122, 90, 0.6)',
+                            borderColor: 'rgba(90, 122, 90, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Minutes',
+                                font: { family: 'IBM Plex Mono' }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: { family: 'IBM Plex Mono', size: 10 }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: { family: 'IBM Plex Mono' },
+                                padding: 15
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Category Chart
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            const categoryLabels = Object.keys(data.by_category);
+            const categoryData = Object.values(data.by_category);
+
+            new Chart(categoryCtx, {
+                type: 'pie',
+                data: {
+                    labels: categoryLabels,
+                    datasets: [{
+                        data: categoryData,
+                        backgroundColor: [
+                            'rgba(139, 111, 71, 0.8)',
+                            'rgba(90, 122, 90, 0.8)',
+                            'rgba(90, 122, 154, 0.8)',
+                            'rgba(193, 122, 74, 0.8)',
+                            'rgba(122, 90, 122, 0.8)'
+                        ],
+                        borderColor: '#faf8f5',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'IBM Plex Mono' },
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return context.label + ': ' + context.parsed + ' minutes';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+</script>
+{% endif %}
+{% endblock %}

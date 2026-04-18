@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Log In - Intent vs Reality{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="text-center mb-lg">Welcome Back</h1>
+    
+    <div class="form-card">
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autofocus
+                       placeholder="Enter your username">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required
+                       placeholder="Enter your password">
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">Log In</button>
+        </form>
+        
+        <p class="text-center mt-md text-muted">
+            Don't have an account? <a href="{{ url_for('register') }}" style="color: var(--color-accent);">Sign up</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Session in Progress - Intent vs Reality{% endblock %}
+
+{% block content %}
+<div class="timer-container">
+    <div class="container">
+        <div class="timer-intent">
+            <h2>{{ session['intent_text'] }}</h2>
+            <div class="timer-meta">
+                <span><strong>Category:</strong> {{ session['category'] }}</span>
+                <span><strong>Estimated:</strong> {{ session['estimated_minutes'] }} minutes</span>
+                <span><strong>Started:</strong> {{ session['start_time'][:16] }}</span>
+            </div>
+        </div>
+
+        <div class="timer-display" id="timer-display" data-initial-seconds="{{ elapsed_seconds|default(0)|int }}">
+            00:00:00</div>
+
+        <div class="timer-controls">
+            <button id="pause-btn" onclick="pauseTimer()" class="btn btn-secondary">Pause</button>
+            <button id="resume-btn" onclick="resumeTimer()" class="btn btn-secondary"
+                style="display: none;">Resume</button>
+            <button onclick="finishSession()" class="btn btn-success">Finish Session</button>
+        </div>
+
+        <div class="text-center mt-lg text-muted">
+            <p>Focus on your task. The timer is running in the background.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Finish Session Modal -->
+<div id="finish-modal" class="modal-overlay">
+    <div class="modal">
+        <h3>How did it go?</h3>
+
+        <form method="POST" action="{{ url_for('finish_session', session_id=session['id']) }}">
+            <input type="hidden" id="actual-minutes" name="actual_minutes" value="0">
+
+            <div class="form-group">
+                <label>Did you complete your intended task?</label>
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="completion_status" value="Yes" required>
+                        <span><strong>Yes</strong> - I completed what I set out to do</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="completion_status" value="Partially">
+                        <span><strong>Partially</strong> - I made progress but didn't finish</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="completion_status" value="No">
+                        <span><strong>No</strong> - I got distracted or worked on something else</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="notes">Notes (optional)</label>
+                <textarea id="notes" name="notes"
+                    placeholder="What happened? Any insights about your focus or time estimation?" rows="3"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="button" onclick="closeModal()" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+                <button type="submit" class="btn btn-success" style="flex: 1;">Save & Finish</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

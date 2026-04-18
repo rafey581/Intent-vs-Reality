@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Intent vs Reality{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="text-center mb-lg">Create Account</h1>
+    
+    <div class="form-card">
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autofocus 
+                       placeholder="Choose a username (min. 3 characters)">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required
+                       placeholder="Choose a password (min. 6 characters)">
+            </div>
+            
+            <div class="form-group">
+                <label for="confirm">Confirm Password</label>
+                <input type="password" id="confirm" name="confirm" required
+                       placeholder="Re-enter your password">
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+        </form>
+        
+        <p class="text-center mt-md text-muted">
+            Already have an account? <a href="{{ url_for('login') }}" style="color: var(--color-accent);">Log in</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

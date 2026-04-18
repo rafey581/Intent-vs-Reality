@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}New Session - Intent vs Reality{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="text-center mb-lg">What do you intend to do?</h1>
+    
+    <div class="form-card">
+        <form method="POST" action="{{ url_for('new_session') }}">
+            <div class="form-group">
+                <label for="intent_text">Task Description</label>
+                <textarea id="intent_text" name="intent_text" required autofocus
+                          placeholder="e.g., Read Chapter 3 of CS50 notes, Work on problem set, Study for exam..."
+                          rows="3"></textarea>
+                <small class="text-muted">Be specific about what you want to accomplish.</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                    <option value="Study">Study</option>
+                    <option value="Work">Work</option>
+                    <option value="Creative">Creative</option>
+                    <option value="Social">Social</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="estimated_minutes">Estimated Time (minutes)</label>
+                <input type="number" id="estimated_minutes" name="estimated_minutes" 
+                       required min="1" max="480" value="20"
+                       placeholder="How long do you think this will take?">
+                <small class="text-muted">Be honest with your estimate. There's no wrong answer.</small>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">Start Session</button>
+        </form>
+    </div>
+    
+    <div class="text-center mt-lg text-muted" style="font-style: italic;">
+        <p>Remember: the goal is awareness, not perfection.</p>
+    </div>
+</div>
+{% endblock %}

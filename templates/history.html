@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}History - Intent vs Reality{% endblock %}
+
+{% block content %}
+<div class="container-wide">
+    <h1 class="text-center mb-lg">Your Session History</h1>
+
+    {% if sessions %}
+    <div class="session-list">
+        {% for session in sessions %}
+        <div class="session-card">
+            <div class="session-header">
+                <h3 class="session-title">{{ session['intent_text'] }}</h3>
+                <span class="session-date">{{ session['start_time'][:16] }}</span>
+            </div>
+
+            <div class="session-meta">
+                <div class="meta-item">
+                    <span class="meta-label">Category</span>
+                    <span class="meta-value">{{ session['category'] }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Estimated</span>
+                    <span class="meta-value">{{ session['estimated_minutes'] }} min</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Actual</span>
+                    <span class="meta-value">{{ session['actual_minutes'] }} min</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Difference</span>
+                    <span
+                        class="meta-value {% if session['actual_minutes'] > session['estimated_minutes'] %}text-warning{% else %}text-success{% endif %}">
+                        {% if session['actual_minutes'] > session['estimated_minutes'] %}
+                        +{{ session['actual_minutes'] - session['estimated_minutes'] }} min
+                        {% else %}
+                        {{ session['actual_minutes'] - session['estimated_minutes'] }} min
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Status</span>
+                    <span class="completion-badge completion-{{ session['completion_status'].lower() }}">
+                        {{ session['completion_status'] }}
+                    </span>
+                </div>
+            </div>
+
+            {% if session['notes'] %}
+            <div class="session-notes">
+                <strong>Notes:</strong> {{ session['notes'] }}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="form-card text-center">
+        <p class="text-muted mb-md">No sessions yet. Start your first one!</p>
+        <a href="{{ url_for('new_session') }}" class="btn btn-primary">Create New Session</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
